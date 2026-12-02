@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.exam-card-item,
+.exam-card-item * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body,
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  body.print-cards-mode {
+    background: #ffffff !important;
+  }
+
+  body.print-cards-mode #root {
+    display: none !important;
+  }
+
+  body.print-cards-mode #exam-cards-print-portal {
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  .exam-card-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background-color: #ffffff !important;
+    border-color: #94a3b8 !important;
+  }
+
+  .exam-card-header {
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .exam-card-header * {
+    color: #ffffff !important;
+  }
+
+  .exam-card-badge {
+    background-color: #3f69de !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

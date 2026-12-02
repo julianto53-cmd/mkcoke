@@ -1,0 +1,450 @@
+{
+  "entities": {
+    "PortalMeta": {
+      "title": "PortalMeta",
+      "description": "Non-PII public school branding and aggregate CBT portal statistics.",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "examTheme": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "academicYear": { "type": "string", "maxLength": 80 },
+        "footerText": { "type": "string", "maxLength": 120 },
+        "studentCount": { "type": "number" },
+        "classCount": { "type": "number" },
+        "examCount": { "type": "number" },
+        "completedSessionCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "schoolName",
+        "examTheme",
+        "academicYear",
+        "footerText",
+        "studentCount",
+        "classCount",
+        "examCount",
+        "completedSessionCount",
+        "updatedAt"
+      ]
+    },
+    "AdminDoc": {
+      "title": "AdminDoc",
+      "description": "Verified Super Admin marker record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile bound to Firebase Auth UID with role and identity info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["super_admin", "guru", "siswa"] },
+        "username": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-z0-9._-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "className": { "type": "string", "maxLength": 80 },
+        "teacherDocId": { "type": "string", "maxLength": 128 },
+        "studentDocId": { "type": "string", "maxLength": 128 },
+        "claimId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "username", "name", "email", "className", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Authorized teacher account provisioned by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-z0-9._-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "username", "name", "email", "className", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student roster account managed by Super Admin and teachers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-z0-9._-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "accessPin": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffEmails": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "claimId", "username", "name", "className", "accessPin", "createdByUid", "staffEmails", "createdAt", "updatedAt"]
+    },
+    "StudentClaim": {
+      "title": "StudentClaim",
+      "description": "Hashed student NIS/PIN verification lookup record (no plaintext PIN or email).",
+      "type": "object",
+      "properties": {
+        "studentDocId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-z0-9._-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "className": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "pinHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentDocId", "username", "name", "className", "pinHash", "createdByUid", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Teacher-owned question bank item including correct answer key.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "teacherUsername": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["pg", "isian", "benar_salah", "uraian"] },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "imageData": { "type": "string", "maxLength": 750000 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "points": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["mudah", "sedang", "sulit"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "teacherUid",
+        "teacherName",
+        "teacherUsername",
+        "subject",
+        "type",
+        "prompt",
+        "options",
+        "correctAnswer",
+        "points",
+        "difficulty",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Exam schedule, proctor PIN, Exam Mode configuration, and linked question IDs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "teacherUsername": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "examCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "durationMinutes": { "type": "number" },
+        "startTime": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "endTime": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "questionCount": { "type": "number" },
+        "kkm": { "type": "number" },
+        "shuffleQuestions": { "type": "boolean" },
+        "shuffleOptions": { "type": "boolean" },
+        "allowStudentViewResult": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "requireFullscreen": { "type": "boolean" },
+        "detectTabSwitch": { "type": "boolean" },
+        "detectWindowBlur": { "type": "boolean" },
+        "blockCopyPaste": { "type": "boolean" },
+        "maxViolations": { "type": "number" },
+        "violationAction": { "type": "string", "enum": ["suspend", "auto_submit"] },
+        "proctorPin": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "targetClasses": { "type": "array" },
+        "questionIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "teacherUid",
+        "teacherName",
+        "teacherUsername",
+        "title",
+        "subject",
+        "examCode",
+        "description",
+        "durationMinutes",
+        "startTime",
+        "endTime",
+        "questionCount",
+        "kkm",
+        "shuffleQuestions",
+        "shuffleOptions",
+        "allowStudentViewResult",
+        "isPublished",
+        "requireFullscreen",
+        "detectTabSwitch",
+        "detectWindowBlur",
+        "blockCopyPaste",
+        "maxViolations",
+        "violationAction",
+        "proctorPin",
+        "targetClasses",
+        "questionIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamCodeLookup": {
+      "title": "ExamCodeLookup",
+      "description": "Student-facing exam metadata keyed by uppercase exam code (no proctor PIN or answer keys).",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "examCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "durationMinutes": { "type": "number" },
+        "startTime": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "endTime": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "questionCount": { "type": "number" },
+        "kkm": { "type": "number" },
+        "shuffleQuestions": { "type": "boolean" },
+        "shuffleOptions": { "type": "boolean" },
+        "allowStudentViewResult": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "requireFullscreen": { "type": "boolean" },
+        "detectTabSwitch": { "type": "boolean" },
+        "detectWindowBlur": { "type": "boolean" },
+        "blockCopyPaste": { "type": "boolean" },
+        "maxViolations": { "type": "number" },
+        "violationAction": { "type": "string", "enum": ["suspend", "auto_submit"] },
+        "targetClasses": { "type": "array" },
+        "questionIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examId",
+        "teacherUid",
+        "title",
+        "subject",
+        "examCode",
+        "description",
+        "durationMinutes",
+        "startTime",
+        "endTime",
+        "questionCount",
+        "kkm",
+        "shuffleQuestions",
+        "shuffleOptions",
+        "allowStudentViewResult",
+        "isPublished",
+        "requireFullscreen",
+        "detectTabSwitch",
+        "detectWindowBlur",
+        "blockCopyPaste",
+        "maxViolations",
+        "violationAction",
+        "targetClasses",
+        "questionIds",
+        "updatedAt"
+      ]
+    },
+    "PublicExamQuestion": {
+      "title": "PublicExamQuestion",
+      "description": "Sanitized exam question subcollection document without answer keys.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isPublished": { "type": "boolean" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["pg", "isian", "benar_salah", "uraian"] },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "imageData": { "type": "string", "maxLength": 750000 },
+        "options": { "type": "array" },
+        "points": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "examId", "teacherUid", "isPublished", "subject", "type", "prompt", "options", "points", "updatedAt"]
+    },
+    "ExamAnswerKeySummary": {
+      "title": "ExamAnswerKeySummary",
+      "description": "Protected exam answer key map readable only by teachers/admins or students after submitting.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "items": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examId", "teacherUid", "items", "updatedAt"]
+    },
+    "ExamSession": {
+      "title": "ExamSession",
+      "description": "Student exam attempt state, answers map, scores, and proctor unlock verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "examTitle": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentDocId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "studentUsername": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentClass": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["in_progress", "suspended", "submitted", "timed_out"] },
+        "questionOrder": { "type": "array" },
+        "answers": { "type": "object" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "serverEndTime": { "type": "string", "format": "date-time" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "lastSavedAt": { "type": "string", "format": "date-time" },
+        "violationCount": { "type": "number" },
+        "autoScore": { "type": "number" },
+        "essayScore": { "type": "number" },
+        "maxPossibleScore": { "type": "number" },
+        "finalScore": { "type": "number" },
+        "essayGraded": { "type": "boolean" },
+        "teacherNotes": { "type": "string", "maxLength": 1000 },
+        "proctorPinAttempt": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "examId",
+        "examCode",
+        "examTitle",
+        "teacherUid",
+        "studentUid",
+        "studentDocId",
+        "studentName",
+        "studentUsername",
+        "studentClass",
+        "status",
+        "questionOrder",
+        "answers",
+        "startedAt",
+        "serverEndTime",
+        "lastSavedAt",
+        "violationCount",
+        "autoScore",
+        "essayScore",
+        "maxPossibleScore",
+        "finalScore",
+        "essayGraded",
+        "teacherNotes",
+        "updatedAt"
+      ]
+    },
+    "ViolationLog": {
+      "title": "ViolationLog",
+      "description": "Audit log entry for Exam Mode violations and proctor unlocks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "examTitle": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "studentUsername": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "studentClass": { "type": "string", "maxLength": 60 },
+        "violationType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "actionTaken": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "occurredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "sessionId",
+        "examId",
+        "examCode",
+        "examTitle",
+        "teacherUid",
+        "studentUid",
+        "studentName",
+        "studentUsername",
+        "studentClass",
+        "violationType",
+        "description",
+        "actionTaken",
+        "occurredAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portal_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/PortalMeta" },
+      "description": "Single public non-PII summary document ('public') for school identity and aggregate CBT counts."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminDoc" },
+      "description": "Verified Super Admin marker documents keyed by Firebase Auth UID."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user role and profile binding keyed by Firebase Auth UID."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Authorized teacher directory managed by Super Admin."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Enrolled student directory and exam card credentials managed by teachers and Super Admin."
+    },
+    "/student_claims/{claimId}": {
+      "schema": { "$ref": "#/entities/StudentClaim" },
+      "description": "Hashed student NIS/PIN verification records keyed by normalized claim ID."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Teacher-owned question bank items with answer keys."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Teacher-owned exam schedules, proctor PINs, and Exam Mode settings."
+    },
+    "/exam_codes/{examCode}": {
+      "schema": { "$ref": "#/entities/ExamCodeLookup" },
+      "description": "Student-accessible exam lookup documents keyed by uppercase exam code without secrets."
+    },
+    "/exams/{examId}/public_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/PublicExamQuestion" },
+      "description": "Sanitized exam questions without answer keys for active exam takers."
+    },
+    "/exams/{examId}/answer_key/{keyDocId}": {
+      "schema": { "$ref": "#/entities/ExamAnswerKeySummary" },
+      "description": "Protected exam answer keys accessible only to owners or students after submitting."
+    },
+    "/exam_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ExamSession" },
+      "description": "Per-student exam attempts keyed deterministically as {examId}__{studentUid}."
+    },
+    "/violation_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ViolationLog" },
+      "description": "Immutable chronological audit log of Exam Mode violations and proctor unlocks."
+    }
+  }
+}
